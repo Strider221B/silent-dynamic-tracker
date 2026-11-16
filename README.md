@@ -200,7 +200,7 @@ silent-dynamic-tracker/
    ```bash
    VITE_GOOGLE_CLIENT_ID="your_google_client_id.apps.googleusercontent.com"
    ```
-   *(Optional: If not supplied, falls back to the default configured client ID).*
+   *(Optional: If not supplied, falls back to the default configured client ID. For a detailed walkthrough on setting up Google Cloud OAuth credentials and Drive scopes, see the [Google Drive Integration Guide](documentation/setup/google_drive_integration.md)).*
 
 ---
 
