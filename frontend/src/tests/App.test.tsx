@@ -124,7 +124,7 @@ describe("App", () => {
     expect(exportBtn).toBeInTheDocument();
 
     fireEvent.click(exportBtn);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Export Data" })).toBeInTheDocument();
     expect(screen.getByText("Export Data")).toBeInTheDocument();
   });
 });

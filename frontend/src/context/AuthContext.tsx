@@ -67,11 +67,16 @@ export function AuthProvider({
   }, [service]);
 
   useEffect(() => {
-    service.initClient((newToken: string) => {
-      setToken(newToken);
-      setIsAuthenticated(true);
-      setIsLoading(false);
-    });
+    service.initClient(
+      (newToken: string) => {
+        setToken(newToken);
+        setIsAuthenticated(true);
+        setIsLoading(false);
+      },
+      () => {
+        setIsLoading(false);
+      },
+    );
   }, [service]);
 
   const contextValue = useMemo<IAuthContextValue>(

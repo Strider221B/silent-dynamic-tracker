@@ -18,6 +18,7 @@ export class GoogleAuthService {
   private _accessToken: string | null = null;
   private _tokenExpiresAt: number | null = null;
   private _userCallback: ((token: string) => void) | null = null;
+  private _errorCallback: ((error: unknown) => void) | null = null;
 
   /**
    * Initializes the GoogleAuthService.
@@ -32,9 +33,16 @@ export class GoogleAuthService {
    * Initializes the GIS token client with a callback for token acquisition.
    *
    * @param callback - Function invoked upon receiving a valid access token.
+   * @param errorCallback - Optional function invoked upon authentication error or cancellation.
    */
-  public initClient(callback: (token: string) => void): void {
+  public initClient(
+    callback: (token: string) => void,
+    errorCallback?: (error: unknown) => void,
+  ): void {
     this._userCallback = callback;
+    if (errorCallback) {
+      this._errorCallback = errorCallback;
+    }
     if (typeof window === "undefined" || !window.google?.accounts?.oauth2) {
       return;
     }
@@ -45,6 +53,9 @@ export class GoogleAuthService {
       callback: (response: ITokenResponse) => {
         this._handleTokenResponse(response);
       },
+      error_callback: (error: unknown) => {
+        this._handleTokenError(error);
+      },
     });
   }
 
@@ -54,7 +65,7 @@ export class GoogleAuthService {
   public requestAccessToken(): void {
     if (!this._tokenClient) {
       if (this._userCallback) {
-        this.initClient(this._userCallback);
+        this.initClient(this._userCallback, this._errorCallback ?? undefined);
       }
     }
 
@@ -117,6 +128,9 @@ export class GoogleAuthService {
   private _handleTokenResponse(response: ITokenResponse): void {
     if (response.error || !response.access_token) {
       this._clearToken();
+      if (this._errorCallback) {
+        this._errorCallback(response.error);
+      }
       return;
     }
 
@@ -132,6 +146,13 @@ export class GoogleAuthService {
     this._setToken(response.access_token, expiresInSec);
     if (this._userCallback) {
       this._userCallback(response.access_token);
+    }
+  }
+
+  private _handleTokenError(error: unknown): void {
+    this._clearToken();
+    if (this._errorCallback) {
+      this._errorCallback(error);
     }
   }
 

@@ -77,7 +77,8 @@ describe("GoogleAuthService", () => {
   it("should clear token and remain unauthenticated when response contains error", () => {
     const service = new GoogleAuthService();
     const tokenCallback = vi.fn();
-    service.initClient(tokenCallback);
+    const errorCallback = vi.fn();
+    service.initClient(tokenCallback, errorCallback);
 
     capturedConfig!.callback({
       access_token: "",
@@ -86,8 +87,21 @@ describe("GoogleAuthService", () => {
     });
 
     expect(tokenCallback).not.toHaveBeenCalled();
+    expect(errorCallback).toHaveBeenCalledWith("access_denied");
     expect(service.isAuthenticated()).toBe(false);
     expect(service.getAccessToken()).toBeNull();
+  });
+
+  it("should invoke errorCallback when error_callback is triggered by GIS", () => {
+    const service = new GoogleAuthService();
+    const errorCallback = vi.fn();
+    service.initClient(() => {}, errorCallback);
+
+    expect(capturedConfig?.error_callback).toBeDefined();
+    capturedConfig!.error_callback!({ type: "popup_closed" });
+
+    expect(errorCallback).toHaveBeenCalledWith({ type: "popup_closed" });
+    expect(service.isAuthenticated()).toBe(false);
   });
 
   it("should report expired token when remaining time is below buffer threshold", () => {

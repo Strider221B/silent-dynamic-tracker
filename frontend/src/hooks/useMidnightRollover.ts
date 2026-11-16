@@ -37,14 +37,14 @@ export function useMidnightRollover(
   );
 
   const confirmYesterday = useCallback((): void => {
-    setSelectedDate(dateService.getYesterdayDate());
+    setSelectedDate(dateService.getYesterdayDate(initialNow));
     setShowRolloverModal(false);
-  }, [dateService]);
+  }, [dateService, initialNow]);
 
   const confirmToday = useCallback((): void => {
-    setSelectedDate(dateService.getTodayDate());
+    setSelectedDate(dateService.getTodayDate(initialNow));
     setShowRolloverModal(false);
-  }, [dateService]);
+  }, [dateService, initialNow]);
 
   const overrideDate = useCallback((customDate: string): void => {
     if (customDate) {
